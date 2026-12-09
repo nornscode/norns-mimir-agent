@@ -1,7 +1,7 @@
 import asyncio
 import logging
+import os
 import threading
-import uuid
 
 from norns.client import Norns
 
@@ -17,7 +17,7 @@ async def run_worker():
     norns = Norns(config.NORNS_URL, api_key=config.NORNS_API_KEY)
     for agent in agents:
         norns._ensure_agent(agent)
-    wid = f"python-worker-{uuid.uuid4().hex[:8]}"
+    wid = os.environ.get("NORNS_WORKER_ID") or "mimir"
     await norns._run_loop(agents, wid)
 
 
