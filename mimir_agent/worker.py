@@ -1,3 +1,4 @@
+import os
 import logging
 
 from norns import Norns, Agent
@@ -124,7 +125,7 @@ def main():
     db.init()
 
     norns = Norns(config.NORNS_URL, api_key=config.NORNS_API_KEY)
-    norns.run(build_agents())
+    norns.run(build_agents(), worker_id=os.environ.get("NORNS_WORKER_ID") or "mimir")
 
 
 if __name__ == "__main__":
