@@ -6,7 +6,7 @@ import threading
 from norns.client import Norns
 
 from mimir_agent import config, db
-from mimir_agent.worker import build_agents
+from mimir_agent.worker import build_agents, declare
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
 logger = logging.getLogger("mimir_agent")
@@ -15,8 +15,7 @@ logger = logging.getLogger("mimir_agent")
 async def run_worker():
     agents = build_agents()
     norns = Norns(config.NORNS_URL, api_key=config.NORNS_API_KEY)
-    for agent in agents:
-        norns._ensure_agent(agent)
+    declare(norns, agents)
     wid = os.environ.get("NORNS_WORKER_ID") or "mimir"
     await norns._run_loop(agents, wid)
 

@@ -1,12 +1,13 @@
 import os
 import logging
 
-from norns import Norns, Agent
+from norns import Agent, Norns, NornsClient
 
 from mimir_agent import config
 from mimir_agent.tools import all_tools
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
+logger = logging.getLogger("mimir_agent")
 
 SYSTEM_PROMPT = """\
 You are Mimir, a product knowledge assistant. Answer questions by searching \
@@ -120,12 +121,38 @@ def build_agents() -> list[Agent]:
     return [build_mimir(), steward.build()]
 
 
+# The ways in, for the realm definition: people reach Mimir through Slack.
+# The steward has no door; a schedule starts it.
+CHANNELS = {"slack": ["mimir-agent"]}
+
+
+def realm() -> str | None:
+    """With NORNS_REALM set (mimir in production), the agents go up as that
+    realm's whole definition, one versioned push; without it, each agent is
+    upserted on its own."""
+    return os.environ.get("NORNS_REALM", "").strip() or None
+
+
+def declare(norns: Norns, agents: list[Agent]) -> None:
+    """Put the agent definitions on the server, as a join would."""
+    name = realm()
+    if name:
+        with NornsClient(config.NORNS_URL, api_key=config.NORNS_API_KEY) as client:
+            result = client.define(name, agents, channels=CHANNELS)
+        logger.info("Realm %s is v%s: %s", name, result.get("version"), result.get("summary") or "unchanged")
+    else:
+        for agent in agents:
+            norns._ensure_agent(agent)
+
+
 def main():
     from mimir_agent import db
     db.init()
 
     norns = Norns(config.NORNS_URL, api_key=config.NORNS_API_KEY)
-    norns.run(build_agents(), worker_id=os.environ.get("NORNS_WORKER_ID") or "mimir")
+    agents = build_agents()
+    norns.run(agents, worker_id=os.environ.get("NORNS_WORKER_ID") or "mimir",
+              realm=realm(), channels=CHANNELS if realm() else None)
 
 
 if __name__ == "__main__":

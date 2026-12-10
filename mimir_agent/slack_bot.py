@@ -433,6 +433,7 @@ def _handle(body, say, client):
             conversation_key=conversation_key,
             wait=True,
             timeout=120,
+            source="slack",
         )
 
         # Remove thinking reaction
