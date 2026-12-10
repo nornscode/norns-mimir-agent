@@ -455,7 +455,7 @@ class TestRuntimeStatus:
         from mimir_agent.tools import runtime_status as mod
 
         def fake_get(path):
-            if path.endswith("/agents"):
+            if path.endswith("/subagents"):
                 return agents
             if path.endswith("/workers"):
                 return workers
