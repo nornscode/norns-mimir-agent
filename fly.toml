@@ -6,6 +6,8 @@ primary_region = 'yyz'
 [env]
   # Norns runs in the same Fly org — use private 6PN networking.
   NORNS_URL = 'http://norns-runtime.internal:4000'
+  # Declare Mimir and the steward as the mimir realm's definition.
+  NORNS_REALM = 'mimir'
 
 [processes]
   app = 'uv run mimir-agent'
