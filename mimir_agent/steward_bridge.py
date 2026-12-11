@@ -146,7 +146,7 @@ class StewardBridge:
         directly. It should move into the SDK.
         """
         try:
-            data = self.norns._request("GET", f"/api/v1/runs/{run_id}").json()["data"]
+            data = self.norns._request("GET", f"/api/v2/runs/{run_id}").json()["data"]
         except Exception as e:
             logger.debug(f"could not read run {run_id} for its parent: {e}")
             return None

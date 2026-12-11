@@ -30,7 +30,7 @@ def _get(path: str) -> list[dict]:
     )
     resp.raise_for_status()
     body = resp.json()
-    # /api/v1/tools answers with a bare list; the others wrap theirs in "data".
+    # /api/v2/tools answers with a bare list; the others wrap theirs in "data".
     return body if isinstance(body, list) else body.get("data", [])
 
 
@@ -44,12 +44,12 @@ def runtime_status() -> str:
     — the run fails after five minutes.
     """
     try:
-        agents = _get("/api/v1/agents")
+        agents = _get("/api/v2/subagents")
     except Exception as e:
         return f"Could not read agents: {e}"
 
     try:
-        workers = _get("/api/v1/workers")
+        workers = _get("/api/v2/workers")
     except Exception as e:
         workers = []
         worker_note = f"\nCould not read workers: {e}"
@@ -90,7 +90,7 @@ def runtime_status() -> str:
         lines.append(f"'{coder}' is registered, but no worker is connected to serve it.")
     else:
         try:
-            catalog = _get("/api/v1/tools")
+            catalog = _get("/api/v2/tools")
         except Exception as e:
             lines.append(f"'{coder}' is registered, but the tool catalog did not read: {e}")
         else:
