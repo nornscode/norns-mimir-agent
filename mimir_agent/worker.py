@@ -126,6 +126,23 @@ def build_agents() -> list[Agent]:
 CHANNELS = {"slack": ["mimir-agent"]}
 
 
+def realm_channels():
+    """With MIMIR_SLACK_CONNECTION set, Slack comes through that Norns
+    connection and the channel routes it (see slack_connection.py);
+    otherwise Mimir runs its own Slack bot and the channel is a label."""
+    from mimir_agent import slack_connection
+
+    name = slack_connection.connection_name()
+    return slack_connection.channels(name) if name else CHANNELS
+
+
+def connectors() -> list:
+    """The connectors this worker serves: Mimir's Slack, in connection mode."""
+    from mimir_agent import slack_connection
+
+    return [slack_connection.MimirSlack()] if slack_connection.connection_name() else []
+
+
 def realm() -> str | None:
     """With NORNS_REALM set (mimir in production), the agents go up as that
     realm's whole definition, one versioned push; without it, each agent is
@@ -138,7 +155,7 @@ def declare(norns: Norns, agents: list[Agent]) -> None:
     name = realm()
     if name:
         with NornsClient(config.NORNS_URL, api_key=config.NORNS_API_KEY) as client:
-            result = client.define(name, agents, channels=CHANNELS)
+            result = client.define(name, agents, channels=realm_channels())
         logger.info("Realm %s is v%s: %s", name, result.get("version"), result.get("summary") or "unchanged")
     else:
         for agent in agents:
@@ -152,7 +169,8 @@ def main():
     norns = Norns(config.NORNS_URL, api_key=config.NORNS_API_KEY)
     agents = build_agents()
     norns.run(agents, worker_id=os.environ.get("NORNS_WORKER_ID") or "mimir",
-              realm=realm(), channels=CHANNELS if realm() else None)
+              realm=realm(), channels=realm_channels() if realm() else None,
+              connectors=connectors())
 
 
 if __name__ == "__main__":
