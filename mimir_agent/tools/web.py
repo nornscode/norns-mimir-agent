@@ -37,7 +37,7 @@ def _fetch_one(url: str) -> str:
     return text
 
 
-@tool
+@tool(pack="web")
 def read_url(urls: list[str]) -> str:
     """Fetch one or more web pages and extract their text content. Pass a list of URLs.
 

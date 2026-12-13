@@ -3,7 +3,7 @@ from norns import tool
 from mimir_agent import db
 
 
-@tool(side_effect=True)
+@tool(side_effect=True, pack="setup")
 def set_channel_project(channel_id: str, project_name: str) -> str:
     """Associate a Slack channel with a project. All memories and sources
     created in that channel will default to this project.
@@ -18,7 +18,7 @@ def set_channel_project(channel_id: str, project_name: str) -> str:
     return f"Channel {channel_id} is now mapped to project '{project_name}'."
 
 
-@tool
+@tool(pack="setup")
 def list_projects() -> str:
     """List all registered projects and their associated channels."""
     projects = db.list_projects()

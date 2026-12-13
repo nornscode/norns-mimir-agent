@@ -34,7 +34,7 @@ def _get(path: str) -> list[dict]:
     return body if isinstance(body, list) else body.get("data", [])
 
 
-@tool
+@tool(pack="norns")
 def runtime_status() -> str:
     """Which agents are registered and which workers are connected right now.
 
