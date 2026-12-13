@@ -6,7 +6,7 @@ import threading
 from norns.client import Norns
 
 from mimir_agent import config, db
-from mimir_agent.worker import build_agents, declare
+from mimir_agent.worker import build_agents, connectors, declare
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
 logger = logging.getLogger("mimir_agent")
@@ -16,11 +16,19 @@ async def run_worker():
     agents = build_agents()
     norns = Norns(config.NORNS_URL, api_key=config.NORNS_API_KEY)
     declare(norns, agents)
+    # In connection mode this worker is also the Slack gateway.
+    norns._connectors = connectors()
     wid = os.environ.get("NORNS_WORKER_ID") or "mimir"
     await norns._run_loop(agents, wid)
 
 
 def run_slack():
+    from mimir_agent import slack_connection
+
+    if slack_connection.connection_name():
+        logger.info("Slack comes through the Norns connection %s", slack_connection.connection_name())
+        return
+
     try:
         if not config.SLACK_BOT_TOKEN or not config.SLACK_APP_TOKEN:
             logger.info("SLACK_BOT_TOKEN/SLACK_APP_TOKEN not set, skipping Slack bot")

@@ -92,6 +92,7 @@ Fill in:
 | `GITHUB_TOKEN` | optional | <https://github.com/settings/tokens> — only needed for private repos or higher rate limits. Public repos work without it. |
 | `FIGMA_TOKEN` | optional | <https://www.figma.com/settings> → Personal access tokens. Required to register Figma files as sources. |
 | `DATABASE_URL` | optional | Defaults to the Postgres in `docker-compose.yml` |
+| `MIMIR_SLACK_CONNECTION` | optional | The name of a Slack connection in Norns (Connections page). When set, Norns holds the Slack tokens and routes Slack to Mimir, and this process serves the connection instead of running its own bot; `SLACK_BOT_TOKEN`/`SLACK_APP_TOKEN` are not needed. Needs `NORNS_REALM`. |
 | `STEWARD_SLACK_CHANNEL` | optional | Channel id for the steward's daily proposals. Unset disables the steward — see [`docs/steward.md`](docs/steward.md). |
 
 ### 4) Start
