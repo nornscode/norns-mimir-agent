@@ -123,7 +123,7 @@ def render_file_summary(file_payload: dict) -> str:
     return text
 
 
-@tool
+@tool(pack="figma")
 def read_figma_file(file_key: str) -> str:
     """Fetch a Figma file's text content (frame names + TEXT nodes) at depth=2.
 
@@ -138,7 +138,7 @@ def read_figma_file(file_key: str) -> str:
     return render_file_summary(payload)
 
 
-@tool
+@tool(pack="figma")
 def read_figma_node(file_key: str, node_id: str) -> str:
     """Fetch a specific Figma node's full subtree. Use to drill into a frame
     that was truncated by the depth=2 ingest snapshot.

@@ -4,7 +4,7 @@ from mimir_agent import config, db, injection
 from mimir_agent.embeddings import get_embedding
 
 
-@tool(side_effect=True)
+@tool(side_effect=True, pack="memory")
 def remember(key: str, content: str, project: str = "default") -> str:
     """Store a fact for later retrieval. Use a short descriptive key and the full fact as content.
 
@@ -21,7 +21,7 @@ def remember(key: str, content: str, project: str = "default") -> str:
     return f"Remembered: {key} (project: {project})"
 
 
-@tool
+@tool(pack="memory")
 def search_memory(query: str, project: str = "") -> str:
     """Search stored facts by semantic similarity.
 
@@ -39,7 +39,7 @@ def search_memory(query: str, project: str = "") -> str:
     )
 
 
-@tool(side_effect=True)
+@tool(side_effect=True, pack="memory")
 def reset_memory() -> str:
     """Reset all stored memories. Only available in dev mode."""
     if not config.DEV_MODE:

@@ -8,7 +8,7 @@ from mimir_agent.tools.github import _get_client
 logger = logging.getLogger(__name__)
 
 
-@tool
+@tool(pack="github")
 def draft_release_notes(repo: str, since: str, until: str = "") -> str:
     """Fetch merged pull requests and releases from any GitHub repo for a date range.
     YOU MUST USE THIS TOOL when a user asks for release notes. This works with any

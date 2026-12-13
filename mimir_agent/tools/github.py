@@ -22,7 +22,7 @@ def _resolve_repo(repo: str):
     raise ValueError("No repo specified and none connected.")
 
 
-@tool
+@tool(pack="github")
 def search_github(query: str, repo: str = "") -> str:
     """Search code and issues in connected GitHub repos. Optionally filter to a specific repo (owner/repo format)."""
     try:
@@ -66,7 +66,7 @@ def search_github(query: str, repo: str = "") -> str:
 MAX_READ_CHARS = 40_000
 
 
-@tool
+@tool(pack="github")
 def read_github_file(repo: str, path: str, offset: int = 1, limit: int = 0) -> str:
     """Read a file from a GitHub repo, or list a directory. Use owner/repo
     format for the repo parameter.
@@ -149,7 +149,7 @@ def _page(text: str, offset: int, limit: int) -> str:
     return body or "(empty file)"
 
 
-@tool
+@tool(pack="github")
 def list_github_commits(repo: str, branch: str = "", since: str = "", limit: int = 20) -> str:
     """List recent commits for a GitHub repo. Optionally filter by branch and since date (YYYY-MM-DD)."""
     try:
@@ -181,7 +181,7 @@ def list_github_commits(repo: str, branch: str = "", since: str = "", limit: int
         return f"Error: {msg}"
 
 
-@tool
+@tool(pack="github")
 def list_github_prs(repo: str, state: str = "open", limit: int = 10) -> str:
     """List pull requests for a GitHub repo. State can be 'open', 'closed', or 'all'."""
     try:
@@ -202,7 +202,7 @@ def list_github_prs(repo: str, state: str = "open", limit: int = 10) -> str:
         return f"Error: {msg}"
 
 
-@tool
+@tool(pack="github")
 def read_github_pr(repo: str, pr_number: int) -> str:
     """Read details of a specific pull request including description and comments."""
     try:
@@ -233,7 +233,7 @@ def read_github_pr(repo: str, pr_number: int) -> str:
         return f"Error: {e.data.get('message', str(e))}"
 
 
-@tool
+@tool(pack="github")
 def list_github_branches(repo: str) -> str:
     """List branches for a GitHub repo."""
     try:

@@ -20,7 +20,7 @@ def _repo_list(repo: str) -> list[str]:
     return db.get_github_repos()
 
 
-@tool
+@tool(pack="github")
 def list_github_issues(repo: str = "", state: str = "open", limit: int = 20) -> str:
     """List issues for one or more GitHub repos, newest activity first.
 
@@ -64,7 +64,7 @@ def list_github_issues(repo: str = "", state: str = "open", limit: int = 20) -> 
     return "\n".join(lines)
 
 
-@tool
+@tool(pack="github")
 def read_github_issue(repo: str, issue_number: int) -> str:
     """Read one issue in full: body, labels, and its comments."""
     try:

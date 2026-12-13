@@ -96,7 +96,7 @@ def _remember_github_repo(identifier: str, project: str = "default") -> None:
     )
 
 
-@tool(side_effect=True)
+@tool(side_effect=True, pack="setup")
 def connect_source(source_type: str, identifier: str, label: str = "", project: str = "default") -> str:
     """Register a knowledge source for a project. Validates access before adding.
 
@@ -140,7 +140,7 @@ def connect_source(source_type: str, identifier: str, label: str = "", project: 
     return f"Already connected: {source_type} {identifier}"
 
 
-@tool(side_effect=True)
+@tool(side_effect=True, pack="setup")
 def disconnect_source(source_type: str, identifier: str, project: str = "default") -> str:
     """Disconnect a user-registered knowledge source. Default sources cannot be removed."""
     removed = db.remove_source(source_type, identifier, project=project)
@@ -149,7 +149,7 @@ def disconnect_source(source_type: str, identifier: str, project: str = "default
     return f"Not found (or is a default and cannot be removed): {source_type} {identifier}"
 
 
-@tool
+@tool(pack="setup")
 def installation_status() -> str:
     """Return whether this install has been onboarded.
 
@@ -164,7 +164,7 @@ def installation_status() -> str:
     return f"onboarded ({count} user sources connected — call list_sources for details)"
 
 
-@tool
+@tool(pack="setup")
 def list_sources(project: str = "") -> str:
     """List connected knowledge sources. Pass a project name to filter, or omit for all."""
     sources = db.list_sources(project=project or None)

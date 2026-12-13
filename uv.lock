@@ -1179,7 +1179,7 @@ dev = [
 requires-dist = [
     { name = "fastembed", specifier = ">=0.4" },
     { name = "httpx", specifier = ">=0.27" },
-    { name = "norns-sdk", specifier = ">=0.13.0" },
+    { name = "norns-sdk", specifier = ">=0.15.0" },
     { name = "pgvector", specifier = ">=0.3" },
     { name = "psycopg2-binary", specifier = ">=2.9" },
     { name = "pygithub", specifier = ">=2.1" },
@@ -1457,16 +1457,16 @@ wheels = [
 
 [[package]]
 name = "norns-sdk"
-version = "0.13.0"
+version = "0.15.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "httpx" },
     { name = "litellm" },
     { name = "websockets" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/f9/88/e53eb2aabbce8c30116e2fe0063eeb27d6a1a3e189d25b18f7d1a8997abe/norns_sdk-0.13.0.tar.gz", hash = "sha256:99be9ea2e7ef012f6a1845f9dc708876800e294e31a9958f9ef6c7250f3d58df", size = 213233, upload-time = "2026-12-11T14:52:27.57Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/e8/ea/52aaa38f33b77fd2dd60f666b2f126dc026c4cafb04b4700e9a4eb502d02/norns_sdk-0.15.0.tar.gz", hash = "sha256:246521e89f0ed8d01ef925e6cb6da5950c3bfd57599895c70865ae1fdff991b0", size = 214951, upload-time = "2026-12-13T05:19:47.293Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/4a/c4/fb0e57cec6ed1caaab82347f68db1b3951db1c866733e87302b1b64c3665/norns_sdk-0.13.0-py3-none-any.whl", hash = "sha256:49fdabca4db7770085316e036f842484c06bc7a6a529287ff0b713727991a921", size = 30942, upload-time = "2026-12-11T14:52:26.399Z" },
+    { url = "https://files.pythonhosted.org/packages/72/77/0aaf1603af0f17a02b824335f4047478f8fbdac9a60e390e4ffbbef11376/norns_sdk-0.15.0-py3-none-any.whl", hash = "sha256:29d4ac3f03a36d568582b7ae67bb9ecb3214153d8f968f3addbba46377a873c8", size = 32214, upload-time = "2026-12-13T05:19:42.122Z" },
 ]
 
 [[package]]
