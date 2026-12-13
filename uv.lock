@@ -1160,7 +1160,7 @@ source = { editable = "." }
 dependencies = [
     { name = "fastembed" },
     { name = "httpx" },
-    { name = "norns-sdk" },
+    { name = "norns-sdk", extra = ["slack"] },
     { name = "pgvector" },
     { name = "psycopg2-binary" },
     { name = "pygithub" },
@@ -1179,7 +1179,7 @@ dev = [
 requires-dist = [
     { name = "fastembed", specifier = ">=0.4" },
     { name = "httpx", specifier = ">=0.27" },
-    { name = "norns-sdk", specifier = ">=0.15.0" },
+    { name = "norns-sdk", extras = ["slack"], specifier = ">=0.16.0" },
     { name = "pgvector", specifier = ">=0.3" },
     { name = "psycopg2-binary", specifier = ">=2.9" },
     { name = "pygithub", specifier = ">=2.1" },
@@ -1457,16 +1457,22 @@ wheels = [
 
 [[package]]
 name = "norns-sdk"
-version = "0.15.0"
+version = "0.16.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "httpx" },
     { name = "litellm" },
     { name = "websockets" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/e8/ea/52aaa38f33b77fd2dd60f666b2f126dc026c4cafb04b4700e9a4eb502d02/norns_sdk-0.15.0.tar.gz", hash = "sha256:246521e89f0ed8d01ef925e6cb6da5950c3bfd57599895c70865ae1fdff991b0", size = 214951, upload-time = "2026-12-13T05:19:47.293Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/82/30/a17ebc2a67b55834c874ad2cb1498b8a04b5057c7d766989b1f2c671b66d/norns_sdk-0.16.0.tar.gz", hash = "sha256:5a9880961461b465949e2b810206a278a8a7fb31e19a5ebc8784d1f258a88a20", size = 224413, upload-time = "2026-12-13T17:02:09.635Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/72/77/0aaf1603af0f17a02b824335f4047478f8fbdac9a60e390e4ffbbef11376/norns_sdk-0.15.0-py3-none-any.whl", hash = "sha256:29d4ac3f03a36d568582b7ae67bb9ecb3214153d8f968f3addbba46377a873c8", size = 32214, upload-time = "2026-12-13T05:19:42.122Z" },
+    { url = "https://files.pythonhosted.org/packages/ab/31/f53b69d2ea41949f3d49b0dad6df7ebd9fb321e1cc045e6c2247a1a6763c/norns_sdk-0.16.0-py3-none-any.whl", hash = "sha256:d054ec580b276957e87b52128c2484231f03317dd74aeacc6626b3aa8e9d77d4", size = 40133, upload-time = "2026-12-13T17:02:08.36Z" },
+]
+
+[package.optional-dependencies]
+slack = [
+    { name = "aiohttp" },
+    { name = "slack-sdk" },
 ]
 
 [[package]]
