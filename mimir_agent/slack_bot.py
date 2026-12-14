@@ -442,7 +442,11 @@ def _handle(body, say, client):
         except Exception:
             pass
 
-        if result.output:
+        if result.status == "superseded":
+            # A newer message in this thread took over the run (steer); its
+            # own handler posts the one answer to both.
+            pass
+        elif result.output:
             say(text=to_slack_mrkdwn(result.output), thread_ts=thread_ts)
         elif result.status == "completed":
             say(text="Done — but I didn't have anything to add beyond what I found.", thread_ts=thread_ts)

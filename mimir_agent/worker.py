@@ -111,6 +111,11 @@ def build_mimir() -> Agent:
         max_steps=40,
         context_window=50,
         on_failure="retry_last_step",
+        # People in a Slack thread often send a few lines in a row. Steer
+        # makes that one answer: messages a moment apart become one run, and
+        # a message that lands mid-answer replaces the run under way with one
+        # that answers everything, so no stale reply is posted.
+        input_policy="steer",
     )
 
 
