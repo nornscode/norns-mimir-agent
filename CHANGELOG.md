@@ -9,8 +9,8 @@ All notable changes to Mimir are documented here. This project adheres to
 - **Steer mode.** `mimir-agent` sets `input_policy="steer"` (norns-sdk
   0.17.0): a burst of messages in a thread becomes one run, and a message
   that lands mid-answer replaces that run, so Mimir never posts a stale
-  reply. The Slack bot posts nothing for a superseded run; the newer
-  message's handler answers.
+  reply. Several Slack handlers can end up waiting on the same run; the
+  first posts its answer and the rest stay quiet.
 
 ### Changed
 - **norns-sdk 0.2.0 → 0.8.0.** Six releases of worker-side protocol had
