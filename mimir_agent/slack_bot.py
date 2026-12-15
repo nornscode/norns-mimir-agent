@@ -1,5 +1,7 @@
+import collections
 import logging
 import re
+import threading
 
 from slack_bolt import App
 from slack_bolt.adapter.socket_mode import SocketModeHandler
@@ -442,7 +444,12 @@ def _handle(body, say, client):
         except Exception:
             pass
 
-        if result.output:
+        if result.status == "superseded" or not _first_answer(result.run_id):
+            # Steer: messages close together, or one that lands while Mimir
+            # is answering, end on one run, and every handler waiting on it
+            # gets its answer. The first posts it; the rest stay quiet.
+            pass
+        elif result.output:
             say(text=to_slack_mrkdwn(result.output), thread_ts=thread_ts)
         elif result.status == "completed":
             say(text="Done — but I didn't have anything to add beyond what I found.", thread_ts=thread_ts)
@@ -463,6 +470,22 @@ def _handle(body, say, client):
         except Exception:
             pass
         say(text="Sorry, something went wrong.", thread_ts=thread_ts)
+
+
+_answered: "collections.OrderedDict[int, None]" = collections.OrderedDict()
+_answered_lock = threading.Lock()
+
+
+def _first_answer(run_id: int) -> bool:
+    """True the first time a run's answer is about to be posted; remembers
+    the last few hundred runs."""
+    with _answered_lock:
+        if run_id in _answered:
+            return False
+        _answered[run_id] = None
+        while len(_answered) > 500:
+            _answered.popitem(last=False)
+        return True
 
 
 def handle_channel_invite(body, client):
