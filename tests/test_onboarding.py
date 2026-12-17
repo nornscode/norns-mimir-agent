@@ -44,7 +44,7 @@ class TestConnectSource:
             patch("mimir_agent.tools.sources.config") as mock_config,
             patch("mimir_agent.tools.sources.db") as mock_db,
             patch("mimir_agent.tools.memory.remember") as mock_remember,
-            patch("github.Github", return_value=fake_client),
+            patch("mimir_agent.github_api.get", return_value={"full_name": "acme/product"}),
         ):
             mock_config.GITHUB_TOKEN = "ghp_fake"
             mock_db.add_source.return_value = True

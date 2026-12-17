@@ -65,11 +65,7 @@ fly secrets set -a <your-mimir-app> \
   SLACK_APP_TOKEN='xapp-...'
 ```
 
-Optional (for private repos / higher GitHub rate limits):
-
-```bash
-fly secrets set -a <your-mimir-app> GITHUB_TOKEN='ghp_...'
-```
+For private repos, higher GitHub rate limits or Figma, add `github` (host `api.github.com`) and `figma` (host `api.figma.com`) credentials in Norns instead of Fly secrets; see the README's Source credentials. GitHub, web and Figma tools are served by the norns-tools worker, which must run with a key covering Mimir's Agent.
 
 ## 5) Deploy
 

@@ -101,12 +101,11 @@ class TestSourcesProjectScoping:
             patch("mimir_agent.tools.sources.config") as mock_config,
             patch("mimir_agent.tools.sources.db") as mock_db,
             patch("mimir_agent.tools.memory.remember") as mock_remember,
-            patch("github.Github") as mock_github_cls,
+            patch("mimir_agent.github_api.get", return_value={"full_name": "acme/product"}),
         ):
             mock_config.GITHUB_TOKEN = "ghp_fake"
             fake_repo = MagicMock()
             fake_repo.full_name = "acme/product"
-            mock_github_cls.return_value.get_repo.return_value = fake_repo
             mock_db.add_source.return_value = True
 
             from mimir_agent.tools.sources import connect_source
@@ -126,16 +125,3 @@ class TestSourcesProjectScoping:
             result = list_sources.handler(project="missive")
 
         mock_db.list_sources.assert_called_once_with(project="missive")
-
-
-class TestReadUrlSlackRejection:
-    def test_rejects_slack_urls(self):
-        from mimir_agent.tools.web import read_url
-        result = read_url.handler(["https://norns-workspace.slack.com/files/U123/F456/file.md"])
-        assert "Slack URLs require authentication" in result
-
-    def test_allows_non_slack_urls(self):
-        with patch("mimir_agent.tools.web._fetch_one", return_value="page content"):
-            from mimir_agent.tools.web import read_url
-            result = read_url.handler(["https://example.com"])
-        assert "page content" in result

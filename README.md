@@ -89,8 +89,8 @@ Fill in:
 | `NORNS_API_KEY` | yes | `nornsctl dev status` |
 | `SLACK_BOT_TOKEN` | yes (for Slack) | Step 2.4 above |
 | `SLACK_APP_TOKEN` | yes (for Slack) | Step 2.5 above |
-| `GITHUB_TOKEN` | optional | <https://github.com/settings/tokens> — only needed for private repos or higher rate limits. Public repos work without it. |
-| `FIGMA_TOKEN` | optional | <https://www.figma.com/settings> → Personal access tokens. Required to register Figma files as sources. |
+| `GITHUB_TOKEN` | optional | Fallback for `connect_source` checks only; put the token in a Norns `github` credential instead (see Source credentials). |
+| `FIGMA_TOKEN` | optional | Fallback for Figma source ingest only; put the token in a Norns `figma` credential instead. |
 | `DATABASE_URL` | optional | Defaults to the Postgres in `docker-compose.yml` |
 | `MIMIR_SLACK_CONNECTION` | optional | The name of a Slack connection in Norns (Connections page). When set, Norns holds the Slack tokens and routes Slack to Mimir, and this process serves the connection instead of running its own bot; `SLACK_BOT_TOKEN`/`SLACK_APP_TOKEN` are not needed. Needs `NORNS_REALM`. |
 | `STEWARD_SLACK_CHANNEL` | optional | Channel id for the steward's daily proposals. Unset disables the steward — see [`docs/steward.md`](docs/steward.md). |
@@ -103,6 +103,13 @@ docker compose up
 
 Compose brings up Postgres on port 5433 and the Mimir worker. The worker connects to your local Norns server, registers the agent, and starts the Slack listener.
 
+Mimir's GitHub, web and Figma tools come from the shared [norns-tools](https://github.com/nornscode/norns-tools) worker (packs `github`, `web`, `figma`), so run it next to Mimir with a key that covers Mimir's Agent:
+
+```bash
+git clone https://github.com/nornscode/norns-tools && cd norns-tools
+NORNS_URL=... NORNS_API_KEY=... NORNS_TOOLS_PACKS=github,web,figma uv run norns-tools
+```
+
 First run downloads a small embedding model (`all-MiniLM-L6-v2`, ~80 MB). Subsequent starts skip this.
 
 ### 5) Invite the bot to a channel
@@ -113,9 +120,11 @@ In Slack, `/invite @Mimir` in a channel. @-mention it and it'll walk you through
 
 ## Source credentials
 
-GitHub tools work without credentials for public repos. Set `GITHUB_TOKEN` for private repos (needs `repo` scope) or higher rate limits (~5k req/hr vs ~60 unauthenticated). URLs need no credentials.
+GitHub tools work without credentials for public repos (code search needs a token). For private repos (`repo` scope) or higher rate limits, add a `github` credential in Norns with host `api.github.com`: the `github` pack and Mimir both use it through the Norns gateway. URLs need no credentials.
 
-Figma files require `FIGMA_TOKEN` (personal access token from <https://www.figma.com/settings>). On `connect_source`, Mimir fetches the file at depth=2 and stores text content in memory. Use `read_figma_node` to drill into a specific frame when the snapshot isn't enough.
+Figma files require a `figma` credential in Norns with host `api.figma.com` (personal access token from <https://www.figma.com/settings>). On `connect_source`, Mimir fetches the file at depth=2 and stores text content in memory. Use `figma_node` to drill into a specific frame when the snapshot isn't enough.
+
+Neither Mimir nor norns-tools holds the tokens: calls go through the Norns gateway, which swaps them in. `GITHUB_TOKEN` and `FIGMA_TOKEN` in Mimir's env are still read as a fallback for Mimir's own source checks when Norns has no such credential, but the packs ignore them.
 
 ## Entry points
 

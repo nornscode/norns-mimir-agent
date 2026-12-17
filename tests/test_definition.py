@@ -33,3 +33,12 @@ def test_with_a_realm_the_agents_go_up_as_one_definition(monkeypatch):
     assert norns.ensured == []
     assert pushed == {"realm": "mimir", "names": ["mimir-agent", config.STEWARD_AGENT],
                       "channels": {"slack": ["mimir-agent"]}}
+
+
+def test_github_web_and_figma_come_from_the_shared_packs():
+    agent = worker.build_mimir()
+    assert agent.packs == ["github", "web", "figma"]
+    assert agent.credentials == ["github", "figma"]
+    own = set(agent.allowed_tools)
+    assert not any(n.startswith(("github_", "read_github", "search_github", "list_github")) for n in own)
+    assert "read_url" not in own and "fetch_url" not in own

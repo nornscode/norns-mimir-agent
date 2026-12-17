@@ -16,33 +16,16 @@ cron script.
 
 from __future__ import annotations
 
-from mimir_agent import config
-from mimir_agent.tools.github import (
-    list_github_branches,
-    list_github_commits,
-    list_github_prs,
-    read_github_file,
-    read_github_pr,
-    search_github,
-)
-from mimir_agent.tools.issues import list_github_issues, read_github_issue
+from mimir_agent import config, creds
 from mimir_agent.tools.memory import remember, search_memory
 from mimir_agent.tools.runtime_status import runtime_status
-from mimir_agent.tools.web import read_url
+
+STEWARD_PACKS = ["github", "web"]
 
 # Read and remember. No writes: a 6am run must not be able to change code
 # on its own judgment, and the handoff to the coding agent is what makes
 # that unnecessary.
 STEWARD_TOOLS = [
-    list_github_issues,
-    read_github_issue,
-    list_github_prs,
-    read_github_pr,
-    list_github_commits,
-    list_github_branches,
-    read_github_file,
-    search_github,
-    read_url,
     runtime_status,
     search_memory,
     remember,
@@ -97,14 +80,14 @@ The decision log is authoritative about what is already built and why — \
 most bad proposals come from not reading it.
 
    Both files are append-only and chronological, so **the material you need \
-is at the end**. Read the tail first: `read_github_file` takes a negative \
+is at the end**. Read the tail first: `github_file` takes a negative \
 `offset`, so `offset=-120` gives you the last 120 lines. Page backwards with \
 a positive `offset` if you need more. If the output's last line is a \
 `[lines X-Y of Z]` marker, you have part of a file, not the file — never \
 conclude something is unbuilt from a page you did not finish reading.
-3. `list_github_issues` across the repos. `list_github_prs` for anything \
+3. `github_issues` across the repos. `github_prs` for anything \
 open.
-4. `list_github_commits` since your last run on each repo that has moved. \
+4. `github_commits` since your last run on each repo that has moved. \
 What landed is usually more informative than what is written down.
 
 Then write the proposal. Hard shape, and stay inside it:
@@ -233,6 +216,10 @@ def build(model: str | None = None):
         # that worker is connected. The read-only split above is only real
         # if it is enforced here.
         allowed_tools=[t.name for t in STEWARD_TOOLS],
+        # GitHub and web reads from the shared norns-tools packs. Both packs
+        # are read-only (web_search, github_*, fetch_url).
+        packs=STEWARD_PACKS,
+        credentials=[creds.GITHUB],
         # A survey reads a lot of files, and the run has to still remember
         # its own proposal after parking overnight. A sliding window would
         # drop the survey; compaction keeps a summary of it.
