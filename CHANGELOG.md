@@ -6,6 +6,13 @@ All notable changes to Mimir are documented here. This project adheres to
 ## [Unreleased]
 
 ### Changed
+- **GitHub, web and Figma tools come from the shared norns-tools packs.**
+  Mimir names the `github`, `web` and `figma` packs (the steward `github`
+  and `web`) and no longer serves its 12 GitHub, issue, release-notes,
+  `read_url` and Figma tools. New names: `github_search`, `github_file`,
+  `github_prs`, `github_issues`, `github_release_notes`, `fetch_url`,
+  `figma_file`, `figma_node` and so on. Run the norns-tools worker next to
+  Mimir. PyGithub dropped.
 - **GitHub and Figma tokens can live in Norns.** `mimir-agent` names the
   `github` and `figma` credentials (the steward `github`); release notes,
   source validation and Figma calls go through the Norns gateway with a

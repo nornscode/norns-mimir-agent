@@ -4,7 +4,7 @@ import logging
 from norns import Agent, Norns, NornsClient
 
 from mimir_agent import config, creds
-from mimir_agent.tools import all_tools
+from mimir_agent.tools import PACKS, all_tools
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
 logger = logging.getLogger("mimir_agent")
@@ -39,7 +39,11 @@ You have:
 scoped by project.
 - Connected sources: a registry of GitHub repos, URLs, and Figma files, \
 scoped by project. Call list_sources to see what's connected.
-- Web: read_url can fetch any URL on demand.
+- GitHub: the github_* tools (github_search, github_file, github_prs, \
+github_pr, github_issues, github_issue, github_commits, github_branches). \
+Pass repo as owner/repo; list_sources shows the connected repos.
+- Web: fetch_url fetches one URL per call.
+- Figma: figma_file and figma_node.
 
 # Conversation start
 
@@ -59,7 +63,7 @@ URLs and identifiers. Use descriptive keys (e.g. "norns_repo_url"). Check \
 search_memory for duplicates and reuse existing keys. Always pass the \
 current project.
 
-For release notes, use draft_release_notes (not search_github).
+For release notes, use github_release_notes (not github_search).
 
 Always do tool calls first, then respond in a separate message. Cite sources \
 briefly (file path or doc name).
@@ -108,6 +112,7 @@ def build_mimir() -> Agent:
         # `bash` and `write_file` whenever that worker is connected — tools
         # it has no business being able to call from a Slack thread.
         allowed_tools=[t.name for t in all_tools],
+        packs=PACKS,
         # GitHub and Figma tokens kept in Norns (see creds.py). A name Norns
         # has no credential for is left out, and the env token is used.
         credentials=[creds.GITHUB, creds.FIGMA],

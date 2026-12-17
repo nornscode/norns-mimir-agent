@@ -136,65 +136,6 @@ class TestRenderFileSummary:
         assert len(out) < 10000
 
 
-class TestReadFigmaFileTool:
-    def test_returns_friendly_error_on_token_missing(self, monkeypatch):
-        monkeypatch.setattr(figma.config, "FIGMA_TOKEN", "")
-        result = figma.read_figma_file.handler(file_key="aBcD1234EFgh5678")
-        assert "No Figma token" in result
-
-    def test_uses_extracted_key_from_url(self, monkeypatch):
-        monkeypatch.setattr(figma.config, "FIGMA_TOKEN", "tok")
-        captured = {}
-        def fake_get(url, **kwargs):
-            captured["url"] = url
-            captured["params"] = kwargs.get("params")
-            return httpx.Response(
-                200,
-                json={"name": "X", "document": {"type": "DOCUMENT", "children": []}},
-                request=httpx.Request("GET", url),
-            )
-        monkeypatch.setattr(httpx, "get", fake_get)
-
-        figma.read_figma_file.handler(
-            file_key="https://www.figma.com/file/abcDEF123456/My-Doc"
-        )
-        assert "abcDEF123456" in captured["url"]
-        assert captured["params"]["depth"] == 2
-
-
-class TestReadFigmaNodeTool:
-    def test_renders_node_payload(self, monkeypatch):
-        monkeypatch.setattr(figma.config, "FIGMA_TOKEN", "tok")
-        payload = {
-            "nodes": {
-                "1:23": {
-                    "document": {
-                        "type": "FRAME",
-                        "name": "Architecture",
-                        "children": [
-                            {"type": "TEXT", "characters": "client → server"},
-                        ],
-                    }
-                }
-            }
-        }
-        resp = httpx.Response(200, json=payload, request=httpx.Request("GET", "x"))
-        monkeypatch.setattr(httpx, "get", lambda *a, **kw: resp)
-
-        out = figma.read_figma_node.handler(file_key="abc1234567", node_id="1:23")
-        assert "Architecture" in out
-        assert "client → server" in out
-
-    def test_missing_node_returns_message(self, monkeypatch):
-        monkeypatch.setattr(figma.config, "FIGMA_TOKEN", "tok")
-        resp = httpx.Response(
-            200, json={"nodes": {"1:23": None}}, request=httpx.Request("GET", "x")
-        )
-        monkeypatch.setattr(httpx, "get", lambda *a, **kw: resp)
-        out = figma.read_figma_node.handler(file_key="abc1234567", node_id="1:23")
-        assert "not found" in out
-
-
 class TestConnectSourceFigma:
     def test_invalid_identifier_rejected(self):
         from mimir_agent.tools.sources import connect_source

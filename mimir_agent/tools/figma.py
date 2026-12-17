@@ -1,7 +1,6 @@
 import re
 
 import httpx
-from norns import tool
 
 from mimir_agent import config, creds
 
@@ -121,52 +120,4 @@ def render_file_summary(file_payload: dict) -> str:
     text = "\n".join(line for line in lines if line is not None)
     if len(text) > MAX_CHARS:
         text = text[:MAX_CHARS] + f"\n\n... (truncated, {len(text)} chars total at depth=2)"
-    return text
-
-
-@tool(pack="figma", credentials=[creds.FIGMA])
-def read_figma_file(file_key: str) -> str:
-    """Fetch a Figma file's text content (frame names + TEXT nodes) at depth=2.
-
-    Use when search_memory's snapshot is stale or you want a fresh read. For
-    deeper drilling into a specific frame, use read_figma_node instead.
-    """
-    key = extract_file_key(file_key) or file_key
-    try:
-        payload = fetch_file(key, depth=2)
-    except FigmaError as e:
-        return str(e)
-    return render_file_summary(payload)
-
-
-@tool(pack="figma", credentials=[creds.FIGMA])
-def read_figma_node(file_key: str, node_id: str) -> str:
-    """Fetch a specific Figma node's full subtree. Use to drill into a frame
-    that was truncated by the depth=2 ingest snapshot.
-
-    node_id looks like "1:23" — visible in the Figma URL as ?node-id=1-23
-    (replace the dash with a colon).
-    """
-    key = extract_file_key(file_key) or file_key
-    try:
-        payload = _request(f"/files/{key}/nodes", params={"ids": node_id})
-    except FigmaError as e:
-        return str(e)
-
-    nodes = payload.get("nodes") or {}
-    if not nodes:
-        return f"Node {node_id} not found in file {key}."
-
-    parts: list[str] = []
-    for nid, wrapper in nodes.items():
-        if wrapper is None:
-            parts.append(f"Node {nid}: not found.")
-            continue
-        document = wrapper.get("document") or {}
-        parts.append(f"--- Node {nid}: {document.get('name', '(unnamed)')} ---")
-        parts.extend(walk_text(document))
-
-    text = "\n".join(parts)
-    if len(text) > MAX_CHARS:
-        text = text[:MAX_CHARS] + f"\n\n... (truncated, {len(text)} chars total)"
     return text

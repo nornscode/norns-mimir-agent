@@ -1,9 +1,5 @@
-"""A small GitHub REST client for the GitHub calls Mimir keeps.
-
-It reads the API page by page with `page=` rather than following `Link`
-headers: through the Norns gateway those still point at api.github.com,
-where the stand-in token is worthless.
-"""
+"""The one GitHub call Mimir still makes itself: checking a repo exists when
+it is connected as a source. Everything else is the shared `github` pack."""
 
 import httpx
 
@@ -36,13 +32,3 @@ def get(path: str, params: dict | None = None):
         raise GitHubError(resp.status_code, message or resp.text[:200] or f"HTTP {resp.status_code}")
     return resp.json()
 
-
-def pages(path: str, params: dict | None = None, max_pages: int = 10):
-    """Each item of a list endpoint, 100 a page, at most `max_pages` pages."""
-    for page in range(1, max_pages + 1):
-        batch = get(path, {**(params or {}), "per_page": 100, "page": page})
-        if not batch:
-            return
-        yield from batch
-        if len(batch) < 100:
-            return

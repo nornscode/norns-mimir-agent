@@ -48,18 +48,6 @@ def test_github_with_nothing_goes_unauthenticated(monkeypatch):
     assert "Authorization" not in seen["headers"]
 
 
-def test_pages_stop_on_a_short_page(monkeypatch):
-    calls = []
-
-    def fake_get(path, params=None):
-        calls.append(params["page"])
-        return [{"n": i} for i in range(100 if params["page"] == 1 else 3)]
-
-    monkeypatch.setattr(github_api, "get", fake_get)
-    assert len(list(github_api.pages("/x"))) == 103
-    assert calls == [1, 2]
-
-
 def test_gateway_refusal_message_surfaces(monkeypatch):
     _stand_ins(monkeypatch, {"github"})
 

@@ -151,19 +151,13 @@ class TestStewardTools:
         names = {t.name for t in steward.STEWARD_TOOLS}
         # `remember` is the one side-effecting tool, and it writes only to
         # Mimir's own memory table.
-        assert names - {"remember"} == {
-            "list_github_issues",
-            "read_github_issue",
-            "list_github_prs",
-            "read_github_pr",
-            "list_github_commits",
-            "list_github_branches",
-            "read_github_file",
-            "search_github",
-            "read_url",
-            "runtime_status",
-            "search_memory",
-        }
+        assert names - {"remember"} == {"runtime_status", "search_memory"}
+
+    def test_it_reads_github_and_the_web_through_read_only_packs(self):
+        """github and web in norns-tools have no write tools; figma, linear
+        and google are not offered."""
+        agent = steward.build()
+        assert agent.packs == ["github", "web"]
 
     def test_allowed_tools_is_pinned_to_its_own_set(self):
         """Left unset, Norns offers it every tool in the tenant — including

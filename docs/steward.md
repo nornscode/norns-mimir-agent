@@ -34,7 +34,7 @@ a real working tree, a shell, and a permission allow list, so it lives on a
 gard on a real machine.
 
 That split is also the safety argument. The steward holds no write tools —
-`list_github_issues`, `read_github_file`, `search_memory` and so on, plus
+the read-only `github` and `web` packs (`github_issues`, `github_file`, ...), `search_memory`, plus
 `remember`. It cannot edit a file or run a command on its own judgment at
 6am, and `allowed_tools` on its registration is what makes that true rather
 than merely intended: Norns offers an agent *every* tool in the tenant unless

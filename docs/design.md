@@ -12,11 +12,11 @@ If the worker crashes mid-tool-call, Norns replays the run on the next worker fr
 
 ## Tool surface
 
-- **GitHub:** `search_github`, `read_github_file`, `list_github_prs`, `read_github_pr`, `list_github_commits`, `list_github_branches`
-- **Web:** `read_url` (fetch arbitrary pages on demand)
+- **GitHub:** the shared `github` pack from norns-tools (`github_search`, `github_file`, `github_prs`, `github_pr`, `github_issues`, `github_commits`, `github_branches`, ...)
+- **Web:** the shared `web` pack (`fetch_url`)
 - **Sources:** `connect_source`, `disconnect_source`, `list_sources`
 - **Memory:** `remember`, `search_memory` (vector-backed via pgvector)
-- **Release notes:** `draft_release_notes` (over GitHub PRs/releases)
+- **Release notes:** `github_release_notes` from the `github` pack
 
 ## Memory model
 

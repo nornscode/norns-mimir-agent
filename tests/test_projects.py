@@ -125,16 +125,3 @@ class TestSourcesProjectScoping:
             result = list_sources.handler(project="missive")
 
         mock_db.list_sources.assert_called_once_with(project="missive")
-
-
-class TestReadUrlSlackRejection:
-    def test_rejects_slack_urls(self):
-        from mimir_agent.tools.web import read_url
-        result = read_url.handler(["https://norns-workspace.slack.com/files/U123/F456/file.md"])
-        assert "Slack URLs require authentication" in result
-
-    def test_allows_non_slack_urls(self):
-        with patch("mimir_agent.tools.web._fetch_one", return_value="page content"):
-            from mimir_agent.tools.web import read_url
-            result = read_url.handler(["https://example.com"])
-        assert "page content" in result
