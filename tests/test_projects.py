@@ -101,12 +101,11 @@ class TestSourcesProjectScoping:
             patch("mimir_agent.tools.sources.config") as mock_config,
             patch("mimir_agent.tools.sources.db") as mock_db,
             patch("mimir_agent.tools.memory.remember") as mock_remember,
-            patch("github.Github") as mock_github_cls,
+            patch("mimir_agent.github_api.get", return_value={"full_name": "acme/product"}),
         ):
             mock_config.GITHUB_TOKEN = "ghp_fake"
             fake_repo = MagicMock()
             fake_repo.full_name = "acme/product"
-            mock_github_cls.return_value.get_repo.return_value = fake_repo
             mock_db.add_source.return_value = True
 
             from mimir_agent.tools.sources import connect_source

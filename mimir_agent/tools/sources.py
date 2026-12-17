@@ -17,30 +17,28 @@ def _validate_github_repo(identifier: str) -> tuple[bool, str]:
     """Check that owner/repo resolves. Works unauthenticated for public repos."""
     if "/" not in identifier or identifier.count("/") != 1:
         return False, f"'{identifier}' is not in owner/repo format"
-    try:
-        from github import Github, GithubException
+    from mimir_agent import github_api
 
-        client = Github(config.GITHUB_TOKEN) if config.GITHUB_TOKEN else Github()
-        repo = client.get_repo(identifier)
-        # Force a real API call by accessing a field
-        _ = repo.full_name
+    try:
+        github_api.get(f"/repos/{identifier}")
         return True, ""
-    except GithubException as e:
-        msg = e.data.get("message", str(e)) if hasattr(e, "data") else str(e)
+    except github_api.GitHubError as e:
         if e.status == 404:
             return False, (
                 f"GitHub repo '{identifier}' not found or not accessible. "
-                f"If it's private, set GITHUB_TOKEN with repo scope in the env "
+                f"If it's private, add a `github` credential in Norns (or set "
+                f"GITHUB_TOKEN when self-hosting) with repo scope "
                 f"(see README → GitHub credentials)."
             )
-        if e.status == 403 and "rate limit" in msg.lower():
+        if e.status == 403 and "rate limit" in e.message.lower():
             return False, (
-                "Hit GitHub rate limit while validating. Set GITHUB_TOKEN in "
-                "the env for higher limits (see README → GitHub credentials)."
+                "Hit GitHub rate limit while validating. Add a `github` "
+                "credential in Norns (or set GITHUB_TOKEN when self-hosting) "
+                "for higher limits (see README → GitHub credentials)."
             )
-        return False, f"GitHub error: {msg}"
-    except Exception as e:
-        return False, f"Could not reach GitHub: {e}"
+        if e.status is None:
+            return False, e.message
+        return False, f"GitHub error: {e.message}"
 
 
 def _ingest_url(url: str, project: str = "default") -> tuple[bool, str]:
@@ -96,7 +94,7 @@ def _remember_github_repo(identifier: str, project: str = "default") -> None:
     )
 
 
-@tool(side_effect=True, pack="setup")
+@tool(side_effect=True, pack="setup", credentials=["github", "figma"])
 def connect_source(source_type: str, identifier: str, label: str = "", project: str = "default") -> str:
     """Register a knowledge source for a project. Validates access before adding.
 

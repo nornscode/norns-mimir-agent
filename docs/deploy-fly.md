@@ -71,6 +71,8 @@ Optional (for private repos / higher GitHub rate limits):
 fly secrets set -a <your-mimir-app> GITHUB_TOKEN='ghp_...'
 ```
 
+On Norns Cloud, add `github` (host `api.github.com`) and `figma` (host `api.figma.com`) credentials for Mimir's Agent on the Credentials page instead; see the README's Source credentials.
+
 ## 5) Deploy
 
 ```bash

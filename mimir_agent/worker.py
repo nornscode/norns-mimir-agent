@@ -3,7 +3,7 @@ import logging
 
 from norns import Agent, Norns, NornsClient
 
-from mimir_agent import config
+from mimir_agent import config, creds
 from mimir_agent.tools import all_tools
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
@@ -108,6 +108,9 @@ def build_mimir() -> Agent:
         # `bash` and `write_file` whenever that worker is connected — tools
         # it has no business being able to call from a Slack thread.
         allowed_tools=[t.name for t in all_tools],
+        # GitHub and Figma tokens kept in Norns (see creds.py). A name Norns
+        # has no credential for is left out, and the env token is used.
+        credentials=[creds.GITHUB, creds.FIGMA],
         max_steps=40,
         context_window=50,
         on_failure="retry_last_step",

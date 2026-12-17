@@ -3,12 +3,13 @@ from datetime import datetime, timezone
 
 from norns import tool
 
-from mimir_agent.tools.github import _get_client
+from mimir_agent import creds, github_api
+from mimir_agent.github_api import GitHubError
 
 logger = logging.getLogger(__name__)
 
 
-@tool(pack="github")
+@tool(pack="github", credentials=[creds.GITHUB])
 def draft_release_notes(repo: str, since: str, until: str = "") -> str:
     """Fetch merged pull requests and releases from any GitHub repo for a date range.
     YOU MUST USE THIS TOOL when a user asks for release notes. This works with any
@@ -32,49 +33,54 @@ def draft_release_notes(repo: str, since: str, until: str = "") -> str:
     else:
         until_dt = datetime.now(timezone.utc)
 
-    gh = _get_client()
+    def when(stamp):
+        return datetime.fromisoformat(stamp.replace("Z", "+00:00")) if stamp else None
+
     try:
-        repository = gh.get_repo(repo)
-    except Exception as e:
-        return f"Could not access repo '{repo}': {e}"
+        github_api.get(f"/repos/{repo}")
+    except GitHubError as e:
+        return f"Could not access repo '{repo}': {e.message}"
 
     # Gather merged PRs. The list is ordered by last update, not by merge
     # date, so an old PR that was commented on recently can come first; only
     # a PR last *updated* before the window means everything after it is
     # out of range too (a PR is always updated at or after its merge).
     pr_lines = []
-    pulls = repository.get_pulls(state="closed", sort="updated", direction="desc")
-    for pr in pulls:
-        if pr.updated_at is not None and pr.updated_at.replace(tzinfo=timezone.utc) < since_dt:
-            break
-        if pr.merged_at is None:
-            continue
-        merged = pr.merged_at.replace(tzinfo=timezone.utc)
-        if merged < since_dt:
-            continue
-        if merged > until_dt:
-            continue
-        labels = ", ".join(l.name for l in pr.labels) if pr.labels else "none"
-        pr_lines.append(
-            f"- #{pr.number}: {pr.title} (by @{pr.user.login}, merged {merged.strftime('%Y-%m-%d')}) [labels: {labels}]"
-        )
-        if len(pr_lines) >= 100:
-            break
-
-    # Gather releases
     release_lines = []
-    for release in repository.get_releases():
-        if release.published_at is None:
-            continue
-        pub = release.published_at.replace(tzinfo=timezone.utc)
-        if pub < since_dt:
-            break
-        if pub > until_dt:
-            continue
-        body_snippet = (release.body or "")[:500]
-        release_lines.append(
-            f"- {release.tag_name}: {release.title} ({pub.strftime('%Y-%m-%d')})\n  {body_snippet}"
+    try:
+        pulls = github_api.pages(
+            f"/repos/{repo}/pulls", {"state": "closed", "sort": "updated", "direction": "desc"}
         )
+        for pr in pulls:
+            updated = when(pr.get("updated_at"))
+            if updated is not None and updated < since_dt:
+                break
+            merged = when(pr.get("merged_at"))
+            if merged is None or merged < since_dt or merged > until_dt:
+                continue
+            labels = ", ".join(l["name"] for l in pr.get("labels") or []) or "none"
+            author = (pr.get("user") or {}).get("login", "unknown")
+            pr_lines.append(
+                f"- #{pr['number']}: {pr['title']} (by @{author}, merged {merged.strftime('%Y-%m-%d')}) [labels: {labels}]"
+            )
+            if len(pr_lines) >= 100:
+                break
+
+        # Gather releases, newest first
+        for release in github_api.pages(f"/repos/{repo}/releases", max_pages=3):
+            pub = when(release.get("published_at"))
+            if pub is None:
+                continue
+            if pub < since_dt:
+                break
+            if pub > until_dt:
+                continue
+            body_snippet = (release.get("body") or "")[:500]
+            release_lines.append(
+                f"- {release['tag_name']}: {release.get('name') or release['tag_name']} ({pub.strftime('%Y-%m-%d')})\n  {body_snippet}"
+            )
+    except GitHubError as e:
+        return f"GitHub error reading '{repo}': {e.message}"
 
     # Build output
     output = f"## Release Data for {repo} ({since} to {until or 'today'})\n\n"

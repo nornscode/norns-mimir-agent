@@ -117,6 +117,8 @@ GitHub tools work without credentials for public repos. Set `GITHUB_TOKEN` for p
 
 Figma files require `FIGMA_TOKEN` (personal access token from <https://www.figma.com/settings>). On `connect_source`, Mimir fetches the file at depth=2 and stores text content in memory. Use `read_figma_node` to drill into a specific frame when the snapshot isn't enough.
 
+If your Norns server has credentials (Norns Cloud does), keep the tokens there instead of in Mimir's env: add a `github` credential with host `api.github.com` and a `figma` credential with host `api.figma.com` on the Credentials page, scoped to Mimir's Agent, and unset `GITHUB_TOKEN` and `FIGMA_TOKEN`. Mimir's calls then go through the Norns gateway and Mimir never holds the tokens. A credential Norns doesn't have falls back to the env token.
+
 ## Entry points
 
 - `mimir-agent` — combined: DB init + worker + Slack bot (if `SLACK_*` tokens set)

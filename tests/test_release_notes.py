@@ -5,27 +5,24 @@ from unittest.mock import MagicMock, patch
 
 
 def _pr(number, merged, updated):
-    pr = MagicMock()
-    pr.number = number
-    pr.title = f"PR {number}"
-    pr.user.login = "dev"
-    pr.labels = []
-    pr.merged_at = datetime.fromisoformat(merged).replace(tzinfo=timezone.utc) if merged else None
-    pr.updated_at = datetime.fromisoformat(updated).replace(tzinfo=timezone.utc)
-    return pr
+    return {
+        "number": number,
+        "title": f"PR {number}",
+        "user": {"login": "dev"},
+        "labels": [],
+        "merged_at": f"{merged}T12:00:00Z" if merged else None,
+        "updated_at": f"{updated}T12:00:00Z",
+    }
 
 
 def _run(pulls, token=""):
-    repo = MagicMock()
-    repo.get_pulls.return_value = pulls
-    repo.get_releases.return_value = []
-    client = MagicMock()
-    client.get_repo.return_value = repo
+    def pages(path, params=None, max_pages=10):
+        return iter(pulls if path.endswith("/pulls") else [])
+
     with (
-        patch("mimir_agent.tools.github.config") as mock_config,
-        patch("mimir_agent.tools.release_notes._get_client", return_value=client),
+        patch("mimir_agent.github_api.get", return_value={"full_name": "acme/product"}),
+        patch("mimir_agent.github_api.pages", side_effect=pages),
     ):
-        mock_config.GITHUB_TOKEN = token
         from mimir_agent.tools.release_notes import draft_release_notes
         return draft_release_notes.handler("acme/product", "2026-03-01", "2026-03-31")
 

@@ -3,9 +3,8 @@ import re
 import httpx
 from norns import tool
 
-from mimir_agent import config
+from mimir_agent import config, creds
 
-FIGMA_API_BASE = "https://api.figma.com/v1"
 MAX_CHARS = 8000
 
 
@@ -37,17 +36,19 @@ def extract_file_key(identifier: str) -> str | None:
 
 def _request(path: str, params: dict | None = None) -> dict:
     """Call the Figma API. Raises FigmaError with a user-facing message on failure."""
-    if not config.FIGMA_TOKEN:
+    base, token = creds.route(creds.FIGMA, creds.FIGMA_HOST, config.FIGMA_TOKEN)
+    if not token:
         raise FigmaError(
-            "FIGMA_TOKEN is not set. Generate a personal access token at "
-            "https://www.figma.com/settings (Personal access tokens) and add "
-            "FIGMA_TOKEN to the deploy env."
+            "No Figma token. Add a `figma` credential in Norns (host "
+            "api.figma.com), or set FIGMA_TOKEN when self-hosting. Generate a "
+            "personal access token at https://www.figma.com/settings "
+            "(Personal access tokens)."
         )
 
     try:
         resp = httpx.get(
-            f"{FIGMA_API_BASE}{path}",
-            headers={"X-Figma-Token": config.FIGMA_TOKEN},
+            f"{base}/v1{path}",
+            headers={"X-Figma-Token": token},
             params=params or {},
             timeout=20,
         )
@@ -123,7 +124,7 @@ def render_file_summary(file_payload: dict) -> str:
     return text
 
 
-@tool(pack="figma")
+@tool(pack="figma", credentials=[creds.FIGMA])
 def read_figma_file(file_key: str) -> str:
     """Fetch a Figma file's text content (frame names + TEXT nodes) at depth=2.
 
@@ -138,7 +139,7 @@ def read_figma_file(file_key: str) -> str:
     return render_file_summary(payload)
 
 
-@tool(pack="figma")
+@tool(pack="figma", credentials=[creds.FIGMA])
 def read_figma_node(file_key: str, node_id: str) -> str:
     """Fetch a specific Figma node's full subtree. Use to drill into a frame
     that was truncated by the depth=2 ingest snapshot.

@@ -16,7 +16,7 @@ cron script.
 
 from __future__ import annotations
 
-from mimir_agent import config
+from mimir_agent import config, creds
 from mimir_agent.tools.github import (
     list_github_branches,
     list_github_commits,
@@ -233,6 +233,7 @@ def build(model: str | None = None):
         # that worker is connected. The read-only split above is only real
         # if it is enforced here.
         allowed_tools=[t.name for t in STEWARD_TOOLS],
+        credentials=[creds.GITHUB],
         # A survey reads a lot of files, and the run has to still remember
         # its own proposal after parking overnight. A sliding window would
         # drop the survey; compaction keeps a summary of it.

@@ -33,7 +33,7 @@ class TestExtractFileKey:
 class TestRequest:
     def test_missing_token_raises(self, monkeypatch):
         monkeypatch.setattr(figma.config, "FIGMA_TOKEN", "")
-        with pytest.raises(figma.FigmaError, match="FIGMA_TOKEN is not set"):
+        with pytest.raises(figma.FigmaError, match="No Figma token"):
             figma._request("/files/abc")
 
     def test_404_raises_friendly(self, monkeypatch):
@@ -140,7 +140,7 @@ class TestReadFigmaFileTool:
     def test_returns_friendly_error_on_token_missing(self, monkeypatch):
         monkeypatch.setattr(figma.config, "FIGMA_TOKEN", "")
         result = figma.read_figma_file.handler(file_key="aBcD1234EFgh5678")
-        assert "FIGMA_TOKEN is not set" in result
+        assert "No Figma token" in result
 
     def test_uses_extracted_key_from_url(self, monkeypatch):
         monkeypatch.setattr(figma.config, "FIGMA_TOKEN", "tok")
@@ -205,7 +205,7 @@ class TestConnectSourceFigma:
         monkeypatch.setattr(figma.config, "FIGMA_TOKEN", "")
         from mimir_agent.tools.sources import connect_source
         result = connect_source.handler("figma_file", "aBcD1234EFgh5678")
-        assert "FIGMA_TOKEN is not set" in result
+        assert "No Figma token" in result
 
     def test_full_flow_validates_ingests_and_remembers(self, monkeypatch):
         monkeypatch.setattr(figma.config, "FIGMA_TOKEN", "tok")
