@@ -6,7 +6,7 @@ import threading
 from norns.client import Norns
 
 from mimir_agent import config, db
-from mimir_agent.worker import build_agents, connectors, declare
+from mimir_agent.worker import build_agents, capabilities, connectors, declare
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
 logger = logging.getLogger("mimir_agent")
@@ -18,6 +18,8 @@ async def run_worker():
     declare(norns, agents)
     # In connection mode this worker is also the Slack gateway.
     norns._connectors = connectors()
+    if capabilities():
+        norns._capabilities = capabilities()
     wid = os.environ.get("NORNS_WORKER_ID") or "mimir"
     await norns._run_loop(agents, wid)
 
