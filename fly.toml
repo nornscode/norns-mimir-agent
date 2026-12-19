@@ -8,6 +8,9 @@ primary_region = 'yyz'
   NORNS_URL = 'http://norns-runtime.internal:4000'
   # Declare Mimir and the steward as the mimir realm's definition.
   NORNS_REALM = 'mimir'
+  # Mimir's Agent is workers=shared: norns-shared makes its model calls and
+  # serves the github/web/figma packs. This app serves Mimir's own tools only.
+  NORNS_WORKER_CAPABILITIES = 'tools'
 
 [processes]
   app = 'uv run mimir-agent'

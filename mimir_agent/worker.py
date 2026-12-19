@@ -175,15 +175,24 @@ def declare(norns: Norns, agents: list[Agent]) -> None:
             norns._ensure_agent(agent)
 
 
+def capabilities():
+    raw = os.environ.get("NORNS_WORKER_CAPABILITIES", "")
+    return [c.strip() for c in raw.split(",") if c.strip()] or None
+
+
 def main():
     from mimir_agent import db
     db.init()
 
     norns = Norns(config.NORNS_URL, api_key=config.NORNS_API_KEY)
     agents = build_agents()
+    # NORNS_WORKER_CAPABILITIES=tools (set on Fly): Mimir's Agent is
+    # workers=shared there, so the account's shared worker makes its model
+    # calls and serves the github, web and figma packs; this process serves
+    # Mimir's own tools and holds its Slack listener. Unset: llm + tools.
     norns.run(agents, worker_id=os.environ.get("NORNS_WORKER_ID") or "mimir",
               realm=realm(), channels=realm_channels() if realm() else None,
-              connectors=connectors())
+              connectors=connectors(), capabilities=capabilities())
 
 
 if __name__ == "__main__":
